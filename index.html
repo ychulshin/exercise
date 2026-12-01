@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>운동 기록</title>
+<style>
+:root{
+  --bg:#0f1115; --card:#181b22; --card2:#20242d; --text:#f3f5f8; --sub:#8a93a3; --line:#2a2f3a;
+  --run:#ff6b35; --run2:#ffb347; --squat:#22d3a5; --push:#5b8cff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:16px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+
+/* 상단 */
+.hero{margin:0 -16px 18px;padding:28px 20px 22px;
+  background:radial-gradient(120% 140% at 0% 0%,#ff6b35 0%,#e8336d 45%,#6b3dff 100%);
+  border-radius:0 0 28px 28px}
+.hero small{font-weight:700;letter-spacing:.08em;opacity:.85;font-size:12px}
+.hero h1{margin:4px 0 2px;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0;opacity:.9;font-size:14px}
+.streak{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:7px 12px;border-radius:99px;
+  background:rgba(0,0,0,.22);font-size:14px;font-weight:700}
+
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 14px;font-size:18px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between}
+.card h2 span.s{font-size:13px;color:var(--sub);font-weight:600}
+
+/* 날짜 */
+.datebar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.datebar .d{flex:1;text-align:center}
+.datebar .d b{display:block;font-size:19px;font-weight:800}
+.datebar .d small{color:var(--sub);font-size:13px}
+.round{width:44px;height:44px;border-radius:14px;border:none;background:var(--card2);color:var(--text);
+  font-size:20px;cursor:pointer;flex:none}
+.round:disabled{opacity:.3;cursor:default}
+
+/* 입력 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex{position:relative;overflow:hidden;border-radius:22px;padding:14px 12px 12px;min-height:204px;color:#fff;display:flex;flex-direction:column;
+  box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.ex.run{background:linear-gradient(135deg,#ff9a3d 0%,#ff4d2e 100%)}
+.ex.squat{background:linear-gradient(135deg,#2ee0ad 0%,#0b9a78 100%)}
+.ex.push{background:linear-gradient(135deg,#72a2ff 0%,#3a55f0 100%)}
+.ex::before{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.13)}
+.fig{position:absolute;right:4px;top:6px;width:86px;height:86px;pointer-events:none}
+.fig *{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.fig circle{fill:#fff;stroke:none}
+.fig .gr{stroke:rgba(255,255,255,.45);stroke-width:4}
+.ex .nm{position:relative;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.big{position:relative;display:flex;align-items:baseline;gap:3px;margin:auto 0 10px;cursor:text;padding-top:56px}
+.big input{width:1.3ch;min-width:1.3ch;max-width:100%;background:transparent;border:none;border-bottom:3px solid transparent;color:#fff;padding:0;
+  font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.15;font-family:inherit;-moz-appearance:textfield}
+.big input::placeholder{color:rgba(255,255,255,.55)}
+.big input:focus{outline:none;border-bottom-color:rgba(255,255,255,.7)}
+.big input::-webkit-outer-spin-button,.big input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.big span{font-size:16px;font-weight:800;opacity:.9}
+.step{position:relative;display:flex;gap:8px}
+.step button{flex:1;height:46px;border-radius:15px;border:none;background:rgba(0,0,0,.22);color:#fff;
+  font-size:26px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.step button:active{transform:scale(.94);background:rgba(0,0,0,.32)}
+.today{background:var(--card2);color:var(--text);align-items:center;justify-content:center;text-align:center}
+.today::before{display:none}
+.ring{position:relative;width:104px;height:104px}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:900}
+.ring b small{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-top:-26px}
+.today .tt{font-size:14px;font-weight:800;margin-top:8px}
+.today .ts{font-size:12px;color:var(--sub);margin-top:2px}
+.saved{text-align:center;font-size:13px;color:var(--sub);margin-top:12px;min-height:18px;transition:color .2s}
+.saved.on{color:var(--squat)}
+
+/* 월 선택 */
+.monthbar{display:flex;align-items:center;gap:10px;margin:22px 0 14px}
+.monthbar b{flex:1;text-align:center;font-size:22px;font-weight:800}
+
+/* 요약 */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.sum div{border-radius:20px;padding:14px 12px;background:var(--card)}
+.sum small{display:block;color:var(--sub);font-size:12px;font-weight:600}
+.sum b{display:block;font-size:24px;font-weight:800;margin-top:4px;letter-spacing:-.02em}
+.sum i{font-style:normal;font-size:13px;font-weight:700;margin-left:2px;color:var(--sub)}
+.sum em{display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px}
+.c-run{color:var(--run)} .c-squat{color:var(--squat)} .c-push{color:var(--push)}
+
+/* 그래프 */
+.chart{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chart svg{display:block}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--sub);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.legend .ls::before{background:var(--squat)} .legend .lp::before{background:var(--push)}
+.empty{color:var(--sub);text-align:center;font-size:14px;padding:26px 0}
+
+/* 월 기록 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{color:var(--sub);font-weight:600;font-size:12px;text-align:right;padding:6px 4px}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:10px 4px;border-top:1px solid var(--line);text-align:right;font-weight:700}
+.tbl td.z{color:var(--line)}
+.tbl tr{cursor:pointer}
+.note{font-size:12px;color:var(--sub);text-align:center;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <small>DAILY WORKOUT</small>
+    <h1>오늘도 한 걸음 더 🔥</h1>
+    <p>달리기, 스쿼트, 푸쉬업을 기록해 보세요.</p>
+    <div class="streak" id="streak">🏃 연속 0일째</div>
+  </div>
+
+  <!-- 입력 -->
+  <div class="card">
+    <div class="datebar">
+      <button class="round" id="prevDay" aria-label="전날">‹</button>
+      <div class="d"><b id="dateTitle"></b><small id="dateSub"></small></div>
+      <button class="round" id="nextDay" aria-label="다음날">›</button>
+    </div>
+
+    <div class="grid">
+    <div class="ex run">
+      <svg class="fig" viewBox="0 0 100 100" aria-hidden="true"><circle cx="64" cy="16" r="9"/><path d="M60 30 L50 58"/><path d="M58 34 L72 44 L82 36"/><path d="M58 34 L44 40 L36 52"/><path d="M50 58 L66 70 L62 90"/><path d="M50 58 L38 76 L22 80"/><path class="gr" d="M14 96 L90 96"/></svg>
+      <div class="nm">달리기</div>
+      <label class="big"><input id="in-run" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0"><span>km</span></label>
+      <div class="step">
+        <button data-k="run" data-v="-0.1" aria-label="달리기 줄이기">−</button>
+        <button data-k="run" data-v="0.1" aria-label="달리기 늘리기">+</button>
+      </div>
+    </div>
+    <div class="ex squat">
+      <svg class="fig" viewBox="0 0 100 100" aria-hidden="true"><circle cx="46" cy="22" r="9"/><path d="M44 35 L34 62"/><path d="M44 39 L80 40"/><path d="M34 62 L64 66 L58 92"/><path class="gr" d="M20 96 L90 96"/></svg>
+      <div class="nm">스쿼트</div>
+      <label class="big"><input id="in-squat" type="number" inputmode="numeric" min="0" step="1" placeholder="0"><span>개</span></label>
+      <div class="step">
+        <button data-k="squat" data-v="-1" aria-label="스쿼트 줄이기">−</button>
+        <button data-k="squat" data-v="1" aria-label="스쿼트 늘리기">+</button>
+      </div>
+    </div>
+    <div class="ex push">
+      <svg class="fig" viewBox="0 0 100 100" aria-hidden="true"><circle cx="86" cy="50" r="8"/><path d="M76 60 L14 78"/><path d="M74 62 L76 90"/><path class="gr" d="M6 93 L96 93"/></svg>
+      <div class="nm">푸쉬업</div>
+      <label class="big"><input id="in-push" type="number" inputmode="numeric" min="0" step="1" placeholder="0"><span>개</span></label>
+      <div class="step">
+        <button data-k="push" data-v="-1" aria-label="푸쉬업 줄이기">−</button>
+        <button data-k="push" data-v="1" aria-label="푸쉬업 늘리기">+</button>
+      </div>
+    </div>
+    <div class="ex today">
+      <div class="ring"><svg width="104" height="104" viewBox="0 0 104 104">
+        <circle cx="52" cy="52" r="44" fill="none" stroke="#2f3542" stroke-width="10"/>
+        <circle id="ringBar" cx="52" cy="52" r="44" fill="none" stroke="url(#tg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" style="transition:stroke-dashoffset .4s"/>
+        <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b35"/><stop offset=".5" stop-color="#22d3a5"/><stop offset="1" stop-color="#5b8cff"/></linearGradient></defs>
+      </svg><b id="ringNum">0/3</b></div>
+      <div class="tt" id="todayTitle">오늘의 운동</div>
+      <div class="ts" id="todaySub">3가지 중 0가지 완료</div>
+    </div>
+    </div>
+    <div class="saved" id="saved">큰 숫자를 누르면 직접 입력할 수 있어요. 자동 저장돼요</div>
+  </div>
+
+  <!-- 월별 -->
+  <div class="monthbar">
+    <button class="round" id="prevMonth" aria-label="이전 달">‹</button>
+    <b id="monthTitle"></b>
+    <button class="round" id="nextMonth" aria-label="다음 달">›</button>
+  </div>
+
+  <div class="sum">
+    <div><small>달리기 합계</small><b class="c-run" id="sRun">0<i>km</i></b><em id="sRunD"></em></div>
+    <div><small>스쿼트 합계</small><b class="c-squat" id="sSquat">0<i>개</i></b><em id="sSquatD"></em></div>
+    <div><small>푸쉬업 합계</small><b class="c-push" id="sPush">0<i>개</i></b><em id="sPushD"></em></div>
+  </div>
+
+  <div class="card">
+    <h2>🏃 달리기 <span class="s">날짜별 km</span></h2>
+    <div class="chart" id="runChart"></div>
+  </div>
+
+  <div class="card">
+    <h2>🦵💪 스쿼트 · 푸쉬업 <span class="s">날짜별 개수</span></h2>
+    <div class="chart" id="repChart"></div>
+    <div class="legend"><span class="ls">스쿼트</span><span class="lp">푸쉬업</span></div>
+  </div>
+
+  <div class="card">
+    <h2>📋 이달의 기록 <span class="s">누르면 그날로 이동</span></h2>
+    <div id="table"></div>
+  </div>
+
+  <p class="note">기록은 지금 쓰는 이 기기의 브라우저에 저장돼요.<br>다른 휴대폰이나 컴퓨터에서는 따로 기록됩니다.</p>
+</div>
+
+<script>
+const KEY='workout-log-v2', KEYS=['run','squat','push'];
+const WD=['일','월','화','수','목','금','토'];
+const COLOR={run:'#ff6b35',squat:'#22d3a5',push:'#5b8cff'};
+let logs=load(), selDate=todayStr(), viewMonth=selDate.slice(0,7);
+
+function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&typeof d==='object') return d; }catch(e){} return {}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(logs)); }catch(e){} }
+function pad(n){return String(n).padStart(2,'0')}
+function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayStr(){return fmt(new Date())}
+function parse(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)}
+function val(date,k){return (logs[date]&&+logs[date][k])||0}
+function hasAny(date){return KEYS.some(k=>val(date,k)>0)}
+function num(n,k){return k==='run'?(Math.round(n*10)/10).toString():Math.round(n).toLocaleString()}
+
+/* ---------- 입력 ---------- */
+function renderInput(){
+  const d=parse(selDate), t=todayStr();
+  document.getElementById('dateTitle').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')';
+  document.getElementById('dateSub').textContent=selDate===t?'오늘':selDate===addDays(t,-1)?'어제':d.getFullYear()+'년';
+  document.getElementById('nextDay').disabled=selDate>=t;
+  renderRing();
+  KEYS.forEach(k=>{const v=val(selDate,k);const el=document.getElementById('in-'+k);el.value=v?num(v,k).replace(/,/g,''):'';fit(el)});
+}
+function renderRing(){
+  const n=KEYS.filter(k=>val(selDate,k)>0).length;
+  document.getElementById('ringBar').style.strokeDashoffset=276.5*(1-n/3);
+  document.getElementById('ringNum').textContent=n+'/3';
+  document.getElementById('todayTitle').textContent=n===3?'🎉 모두 완료!':selDate===todayStr()?'오늘의 운동':'이날의 운동';
+  document.getElementById('todaySub').textContent=n===3?'정말 잘하셨어요':`3가지 중 ${n}가지 완료`;
+}
+function fit(el){const t=el.value||el.placeholder;let w=0;for(const c of t)w+=c==='.'?0.3:0.62;el.style.width=Math.max(0.62,w)+0.12+'em'}
+function setVal(k,v){
+  v=Math.max(0,k==='run'?Math.round(v*10)/10:Math.round(v));
+  if(isNaN(v)) v=0;
+  const o=logs[selDate]||{};
+  if(v>0) o[k]=v; else delete o[k];
+  if(Object.keys(o).length) logs[selDate]=o; else delete logs[selDate];
+  save();
+  const s=document.getElementById('saved'); s.textContent='✓ 저장됐어요'; s.classList.add('on');
+  clearTimeout(setVal.t); setVal.t=setTimeout(()=>{s.textContent='큰 숫자를 누르면 직접 입력할 수 있어요. 자동 저장돼요';s.classList.remove('on')},1500);
+  if(selDate.slice(0,7)!==viewMonth) viewMonth=selDate.slice(0,7);
+  renderStats(); renderRing();
+}
+KEYS.forEach(k=>{
+  const el=document.getElementById('in-'+k);
+  el.addEventListener('input',()=>{fit(el);setVal(k,parseFloat(el.value)||0)});
+});
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k; setVal(k,val(selDate,k)+parseFloat(b.dataset.v)); renderInput();
+});
+document.getElementById('prevDay').onclick=()=>{selDate=addDays(selDate,-1);renderInput()};
+document.getElementById('nextDay').onclick=()=>{if(selDate<todayStr()){selDate=addDays(selDate,1);renderInput()}};
+
+/* ---------- 그래프 ---------- */
+function niceMax(m){ if(m<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(m))); const r=m/p; return (r<=1?1:r<=2?2:r<=5?5:10)*p; }
+function monthDays(){const[y,m]=viewMonth.split('-').map(Number);return new Date(y,m,0).getDate()}
+
+function frame(W,H,P,max,days,unit){
+  let g='';
+  for(let i=0;i<=4;i++){
+    const y=P.t+(H-P.t-P.b)*(1-i/4), v=max*i/4;
+    g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="#2a2f3a" stroke-dasharray="${i?'3 4':''}"/>`;
+    g+=`<text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#8a93a3">${+v.toFixed(1)}</text>`;
+  }
+  const cw=(W-P.l-P.r)/days, t=todayStr();
+  for(let d=1;d<=days;d++){
+    if(d===1||d%5===0||d===days){
+      const ds=viewMonth+'-'+pad(d);
+      g+=`<text x="${P.l+cw*(d-.5)}" y="${H-P.b+16}" text-anchor="middle" font-size="10" fill="${ds===t?'#fff':'#8a93a3'}" font-weight="${ds===t?700:400}">${d}</text>`;
+    }
+  }
+  g+=`<text x="${P.l-6}" y="${P.t-8}" text-anchor="end" font-size="10" fill="#8a93a3">${unit}</text>`;
+  return {g,cw};
+}
+
+function renderRunChart(){
+  const days=monthDays(), vals=[];
+  for(let d=1;d<=days;d++) vals.push(val(viewMonth+'-'+pad(d),'run'));
+  const box=document.getElementById('runChart');
+  if(!vals.some(v=>v)){box.innerHTML='<div class="empty">이번 달 달리기 기록이 아직 없어요 🏃</div>';return}
+  const W=(box.clientWidth||320), H=210, P={l:32,r:6,t:24,b:24};
+  const max=niceMax(Math.max(...vals)), {g,cw}=frame(W,H,P,max,days,'km'), ih=H-P.t-P.b;
+  let bars='', best=Math.max(...vals);
+  vals.forEach((v,i)=>{
+    if(!v) return;
+    const h=Math.max(3,ih*v/max), x=P.l+cw*i+cw*.18, w=cw*.64, y=P.t+ih-h;
+    bars+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(4,w/2)}" fill="url(#rg)"><title>${i+1}일 ${v}km</title></rect>`;
+    if(v===best||cw>=18) bars+=`<text x="${x+w/2}" y="${y-5}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffb347">${v}</text>`;
+  });
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6b35"/></linearGradient></defs>
+    ${g}${bars}</svg>`;
+}
+
+function renderRepChart(){
+  const days=monthDays(), S=[], Pu=[];
+  for(let d=1;d<=days;d++){const ds=viewMonth+'-'+pad(d);S.push(val(ds,'squat'));Pu.push(val(ds,'push'))}
+  const box=document.getElementById('repChart');
+  if(!S.some(v=>v)&&!Pu.some(v=>v)){box.innerHTML='<div class="empty">이번 달 스쿼트·푸쉬업 기록이 아직 없어요 💪</div>';return}
+  const W=(box.clientWidth||320), H=230, P={l:32,r:10,t:24,b:24};
+  const max=niceMax(Math.max(...S,...Pu)), {g,cw}=frame(W,H,P,max,days,'개'), ih=H-P.t-P.b;
+  const X=i=>P.l+cw*(i+.5), Y=v=>P.t+ih*(1-v/max);
+  function series(arr,color,id){
+    const pts=arr.map((v,i)=>v?[X(i),Y(v),v,i]:null).filter(Boolean);
+    if(!pts.length) return '';
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+    const area=line+` L${pts[pts.length-1][0]} ${P.t+ih} L${pts[0][0]} ${P.t+ih} Z`;
+    let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`;
+    s+=`<path d="${area}" fill="url(#${id})"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p=>{
+      s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#181b22" stroke="${color}" stroke-width="2.5"><title>${p[3]+1}일 ${p[2]}개</title></circle>`;
+      if(pts.length<=12) s+=`<text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" font-size="10" font-weight="700" fill="${color}">${p[2]}</text>`;
+    });
+    return s;
+  }
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}${series(S,COLOR.squat,'gs')}${series(Pu,COLOR.push,'gp')}</svg>`;
+}
+
+/* ---------- 월 요약 / 표 ---------- */
+function renderStats(){
+  const [y,m]=viewMonth.split('-').map(Number), t=todayStr(), days=monthDays();
+  document.getElementById('monthTitle').textContent=y+'년 '+m+'월';
+  document.getElementById('nextMonth').disabled=viewMonth>=t.slice(0,7);
+
+  const tot={run:0,squat:0,push:0}, cnt={run:0,squat:0,push:0}, rows=[];
+  for(let d=days;d>=1;d--){
+    const ds=viewMonth+'-'+pad(d);
+    KEYS.forEach(k=>{const v=val(ds,k);tot[k]+=v;if(v)cnt[k]++});
+    if(hasAny(ds)) rows.push(ds);
+  }
+  const unit={run:'km',squat:'개',push:'개'}, id={run:'Run',squat:'Squat',push:'Push'};
+  KEYS.forEach(k=>{
+    document.getElementById('s'+id[k]).innerHTML=num(tot[k],k)+`<i>${unit[k]}</i>`;
+    document.getElementById('s'+id[k]+'D').textContent=cnt[k]?cnt[k]+'일 운동':'기록 없음';
+  });
+
+  document.getElementById('table').innerHTML=rows.length?`<table class="tbl">
+    <tr><th>날짜</th><th class="c-run">달리기</th><th class="c-squat">스쿼트</th><th class="c-push">푸쉬업</th></tr>
+    ${rows.map(ds=>{const dd=parse(ds);return `<tr data-d="${ds}"><td>${dd.getMonth()+1}/${dd.getDate()} (${WD[dd.getDay()]})</td>
+      ${KEYS.map(k=>{const v=val(ds,k);return v?`<td class="c-${k}">${num(v,k)}${k==='run'?'km':''}</td>`:'<td class="z">–</td>'}).join('')}</tr>`}).join('')}
+    </table>`:'<div class="empty">이번 달 기록이 아직 없어요.<br>위에서 오늘 운동을 입력해 보세요!</div>';
+  document.querySelectorAll('.tbl tr[data-d]').forEach(tr=>tr.onclick=()=>{
+    selDate=tr.dataset.d; renderInput(); window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  // 연속 기록
+  let s=0, cur=hasAny(t)?t:addDays(t,-1);
+  while(hasAny(cur)){s++;cur=addDays(cur,-1)}
+  document.getElementById('streak').textContent=s?`🔥 연속 ${s}일째 운동 중!`:'🏃 오늘 첫 기록을 남겨 보세요';
+
+  renderRunChart(); renderRepChart();
+}
+function shiftMonth(n){const[y,m]=viewMonth.split('-').map(Number),d=new Date(y,m-1+n,1);viewMonth=d.getFullYear()+'-'+pad(d.getMonth()+1);renderStats()}
+document.getElementById('prevMonth').onclick=()=>shiftMonth(-1);
+document.getElementById('nextMonth').onclick=()=>{if(viewMonth<todayStr().slice(0,7))shiftMonth(1)};
+let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderRunChart();renderRepChart()},150)});
+
+renderInput(); renderStats();
+</script>
+</body>
+</html>
